@@ -184,10 +184,10 @@ header.top h2{font-size:1.9rem}
     <h3 id="sheetTitle">Message</h3>
     <p class="sub">Your name is never saved with this message.</p>
     <div class="chips" id="chips"></div>
-    <textarea id="msg" maxlength="500" placeholder="Write something kind..." aria-label="Your message"></textarea>
+    <textarea id="msg" maxlength="1000" placeholder="Write something kind..." aria-label="Your message"></textarea>
     <p class="err" id="sendErr" role="alert"></p>
     <div class="row">
-      <span class="count" id="count">0 / 500</span>
+      <span class="count" id="count">0 / 1000</span>
       <div class="btns">
         <button class="btn ghost" id="cancel" type="button">Cancel</button>
         <button class="btn" id="sendBtn" type="button">Send</button>
@@ -281,7 +281,7 @@ const STARTERS=['Merry Christmas! 🎄','Thank you for all your help this year.'
 function openSheet(p){
   state.target=p;
   $('sheetTitle').textContent='A note for '+p.name.split(' ')[0];
-  $('msg').value=''; $('sendErr').textContent=''; $('count').textContent='0 / 500';
+  $('msg').value=''; $('sendErr').textContent=''; $('count').textContent='0 / 1000';
   const chips=$('chips'); chips.innerHTML='';
   STARTERS.forEach(t=>{
     const c=document.createElement('button'); c.type='button'; c.className='chip'; c.textContent=t;
@@ -294,7 +294,7 @@ function closeSheet(){ $('scrim').classList.add('hidden'); state.target=null; }
 $('cancel').addEventListener('click',closeSheet);
 $('scrim').addEventListener('click',e=>{ if(e.target===$('scrim')) closeSheet(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('scrim').classList.contains('hidden')) closeSheet(); });
-$('msg').addEventListener('input',()=>{ $('count').textContent=$('msg').value.length+' / 500'; });
+$('msg').addEventListener('input',()=>{ $('count').textContent=$('msg').value.length+' / 1000'; });
 
 $('sendBtn').addEventListener('click',async()=>{
   const body=$('msg').value.trim();
