@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Cubes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pine:#0e2a22; --pine2:#17463a; --cranberry:#b3122e; --cranberry2:#d4274a;
+  --brass:#e8b84a; --paper:#fbf3e4; --ink:#2b1d16; --mist:#a9c4b6;
+  --display:'Mountains of Christmas','Georgia',serif;
+  --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;font-family:var(--body);color:var(--paper);
+  background:radial-gradient(ellipse 120% 70% at 50% -10%,var(--pine2),var(--pine) 65%) fixed;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.hidden{display:none!important}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.flake{position:absolute;top:-10px;color:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh) translateX(var(--dx))}}
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1,h2{font-family:var(--display);margin:0;font-weight:700}
+
+/* login */
+.login{min-height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+.login h1{font-size:clamp(2.6rem,11vw,4.2rem);line-height:1}
+.login p{margin:0;color:var(--mist);max-width:30ch;line-height:1.5}
+.mini-gift{font-size:4rem;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(3deg)}}
+.code-form{display:flex;flex-direction:column;gap:10px;width:min(320px,100%);margin-top:8px}
+.code-form input{
+  font:700 1.6rem var(--body);letter-spacing:.35em;text-align:center;text-transform:uppercase;
+  padding:14px;border-radius:14px;border:2px solid var(--brass);background:var(--paper);color:var(--ink);
+}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-weight:700;font-size:1rem;background:var(--cranberry);color:#fff;transition:transform .15s,background .15s}
+.btn:hover{background:var(--cranberry2)}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.55}
+.btn.ghost{background:transparent;border:2px solid var(--mist);color:var(--paper)}
+.err{color:#ffb4c0;min-height:1.3em;font-size:.95rem;margin:0}
+
+/* app header */
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+header.top h2{font-size:1.9rem}
+.link{background:none;border:0;color:var(--mist);text-decoration:underline;font-size:.9rem;padding:6px}
+.tabs{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:5px;border-radius:16px;margin-bottom:18px}
+.tab{flex:1;border:0;border-radius:12px;padding:12px 8px;font-weight:700;font-size:1rem;background:transparent;color:var(--mist)}
+.tab[aria-selected="true"]{background:var(--paper);color:var(--ink)}
+
+/* people */
+.search{width:100%;padding:13px 16px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.1);color:var(--paper);font:inherit;font-size:1rem;margin-bottom:6px}
+.search::placeholder{color:var(--mist)}
+.hint{color:var(--mist);font-size:.9rem;margin:6px 2px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.person{
+  position:relative;text-align:left;border:0;border-radius:16px;padding:14px 12px;
+  background:rgba(255,255,255,.08);color:var(--paper);display:flex;flex-direction:column;gap:10px;
+  transition:background .15s,transform .15s;min-height:104px;
+}
+.person:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+.avatar{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:700 1.1rem var(--body);color:var(--ink)}
+.pname{font-weight:600;line-height:1.25}
+.sent{position:absolute;top:10px;right:10px;font-size:.75rem;background:var(--brass);color:var(--ink);border-radius:99px;padding:2px 8px;font-weight:700}
+.empty{color:var(--mist);text-align:center;padding:30px 10px}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(5,15,11,.7);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0}
+.sheet{width:min(560px,100%);background:var(--paper);color:var(--ink);border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:640px){.scrim{align-items:center}.sheet{border-radius:24px}}
+.sheet h3{font-family:var(--display);font-size:1.7rem;margin:0 0 4px}
+.sheet p.sub{margin:0 0 12px;color:#6b5a4e;font-size:.95rem}
+.sheet textarea{width:100%;min-height:130px;resize:vertical;padding:12px;border-radius:12px;border:2px solid #dccdb4;background:#fff;font:inherit;font-size:1rem;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{border:1.5px solid #dccdb4;background:#fff;border-radius:99px;padding:6px 12px;font-size:.85rem;color:var(--ink)}
+.chip:hover{background:#f3e7cf}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.count{font-size:.85rem;color:#6b5a4e}
+.sheet .btns{display:flex;gap:8px}
+.sheet .btn.ghost{color:var(--ink);border-color:#cdbb9b}
+
+/* cube */
+.cube-wrap{text-align:center;padding:10px 0 30px}
+.gift{position:relative;width:190px;height:200px;margin:30px auto 10px;cursor:pointer;background:none;border:0;padding:0;display:block}
+.gift .body{position:absolute;bottom:0;left:12px;right:12px;height:126px;background:var(--cranberry);border-radius:8px 8px 14px 14px;box-shadow:inset 0 -14px 0 rgba(0,0,0,.14)}
+.gift .body::before,.gift .lid::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:30px;transform:translateX(-50%);background:var(--brass)}
+.gift .lid{position:absolute;bottom:118px;left:0;right:0;height:44px;background:var(--cranberry2);border-radius:10px;transform-origin:left bottom;transition:transform .9s cubic-bezier(.3,1.5,.5,1),opacity .9s .15s;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.gift .lid::after{content:'🎀';position:absolute;top:-38px;left:50%;transform:translateX(-50%);font-size:3rem;line-height:1}
+.gift.locked{animation:bob 3.2s ease-in-out infinite}
+.gift.ready{animation:wiggle 1.6s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(0)}10%{transform:rotate(-4deg)}20%{transform:rotate(4deg)}30%{transform:rotate(-3deg)}40%{transform:rotate(0)}}
+.gift.open{animation:none}
+.gift.open .lid{transform:translate(-30px,-110px) rotate(-28deg);opacity:0}
+.cube-title{font-size:2rem;margin-top:8px}
+.cube-sub{color:var(--mist);margin:6px auto 0;max-width:34ch;line-height:1.5}
+.countdown{display:flex;justify-content:center;gap:10px;margin:18px 0 4px}
+.cd{background:rgba(0,0,0,.28);border-radius:14px;padding:10px 0;min-width:64px}
+.cd b{display:block;font:700 1.8rem var(--display)}
+.cd span{font-size:.8rem;color:var(--mist)}
+.notes{display:grid;gap:14px;margin-top:10px;text-align:left}
+.note{background:var(--paper);color:var(--ink);border-radius:6px 6px 16px 6px;padding:18px 18px 14px;line-height:1.55;font-size:1.05rem;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(24px) rotate(var(--r));animation:pop .6s forwards;animation-delay:var(--d);white-space:pre-wrap;word-wrap:break-word}
+.note small{display:block;margin-top:10px;color:#8a7767;font-size:.82rem}
+@keyframes pop{to{opacity:1;transform:translateY(0) rotate(var(--r))}}
+
+/* toast + confetti */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--brass);color:var(--ink);padding:12px 18px;border-radius:99px;font-weight:700;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw;text-align:center}
+.bit{position:fixed;left:50%;top:60%;font-size:1.5rem;pointer-events:none;z-index:50;animation:burst 1.3s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(var(--rot));opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  #snow{display:none}
+}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<main>
+
+  <!-- Login -->
+  <section id="login" class="login">
+    <div class="mini-gift" aria-hidden="true">🎁</div>
+    <h1>Christmas Cubes</h1>
+    <p>Leave a secret message for a colleague, and open your own cube on Christmas.</p>
+    <form class="code-form" id="loginForm" autocomplete="off">
+      <input id="codeInput" maxlength="6" placeholder="YOUR CODE" aria-label="Your personal code" autocapitalize="characters" spellcheck="false">
+      <button class="btn" id="loginBtn" type="submit">Enter</button>
+      <p class="err" id="loginErr" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- App -->
+  <section id="app" class="hidden">
+    <header class="top">
+      <h2 id="hello">Hello</h2>
+      <button class="link" id="logout">Log out</button>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tabSend" aria-selected="true">Write a message</button>
+      <button class="tab" role="tab" id="tabCube" aria-selected="false">My cube</button>
+    </div>
+
+    <div id="viewSend">
+      <input class="search" id="search" type="search" placeholder="Search for a colleague" aria-label="Search for a colleague">
+      <p class="hint">Tap a name to write to them. Nobody will ever see who wrote what.</p>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div id="viewCube" class="hidden"></div>
+  </section>
+</main>
+
+<div class="scrim hidden" id="scrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle">Message</h3>
+    <p class="sub">Your name is never saved with this message.</p>
+    <div class="chips" id="chips"></div>
+    <textarea id="msg" maxlength="500" placeholder="Write something kind..." aria-label="Your message"></textarea>
+    <p class="err" id="sendErr" role="alert"></p>
+    <div class="row">
+      <span class="count" id="count">0 / 500</span>
+      <div class="btns">
+        <button class="btn ghost" id="cancel" type="button">Cancel</button>
+        <button class="btn" id="sendBtn" type="button">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 1. PUT YOUR SUPABASE DETAILS HERE ============ */
+const SUPABASE_URL = 'https://sfymdnxaewnyavjbrhsh.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_b9u_xjq8S-4mQfisQMke4w_5cbaKabZ'; // publishable key (safe to be public)
+/* ============================================================ */
+
+const $ = id => document.getElementById(id);
+const state = { me:null, code:'', people:[], sent:new Set(), target:null, cubeOpened:false, timer:null };
+const COLORS = ['#f5c451','#f0a1a8','#9fd8b8','#a8c8f0','#f2b27a','#cfb2e8','#e9e08a','#8fd3d6'];
+
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){return null} }
+
+async function rpc(fn, args){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method:'POST',
+    headers:Object.assign({'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY}, SUPABASE_ANON_KEY.startsWith('eyJ') ? {Authorization:'Bearer '+SUPABASE_ANON_KEY} : {}),
+    body:JSON.stringify(args)
+  });
+  let data=null; try{ data = await res.json(); }catch(e){}
+  if(!res.ok) throw new Error((data && data.message) || 'Something went wrong. Please try again.');
+  return data;
+}
+
+/* ---------- snow ---------- */
+(function snow(){
+  const s=$('snow');
+  for(let i=0;i<28;i++){
+    const f=document.createElement('span'); f.className='flake'; f.textContent='❄';
+    f.style.left=Math.random()*100+'%';
+    f.style.fontSize=(8+Math.random()*14)+'px';
+    f.style.animationDuration=(9+Math.random()*12)+'s';
+    f.style.animationDelay=(-Math.random()*20)+'s';
+    f.style.setProperty('--dx',(Math.random()*80-40)+'px');
+    s.appendChild(f);
+  }
+})();
+
+/* ---------- login ---------- */
+async function login(code, silent){
+  $('loginErr').textContent='';
+  $('loginBtn').disabled=true;
+  try{
+    const me = await rpc('app_login',{p_code:code});
+    if(!me){ throw new Error('That code does not look right. Check it and try again.'); }
+    state.me=me; state.code=code.toUpperCase().trim();
+    store('cc_code',state.code);
+    const list = await rpc('app_employees',{p_code:state.code});
+    state.people=list;
+    try{ state.sent = new Set(JSON.parse(store('cc_sent_'+me.id)||'[]')); }catch(e){ state.sent=new Set(); }
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    $('hello').textContent='Hello, '+me.name.split(' ')[0];
+    renderPeople(); showTab('send');
+  }catch(e){
+    if(!silent) $('loginErr').textContent=e.message;
+    store('cc_code',null);
+  }finally{ $('loginBtn').disabled=false; }
+}
+$('loginForm').addEventListener('submit',e=>{e.preventDefault(); const c=$('codeInput').value.trim(); if(c) login(c);});
+$('logout').addEventListener('click',()=>{ store('cc_code',null); location.reload(); });
+
+/* ---------- people ---------- */
+function initials(n){ const p=n.trim().split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
+function renderPeople(){
+  const q=$('search').value.trim().toLowerCase();
+  const grid=$('grid'); grid.innerHTML='';
+  const list=state.people.filter(p=>p.name.toLowerCase().includes(q));
+  if(!list.length){ grid.innerHTML='<p class="empty" style="grid-column:1/-1">No one found with that name.</p>'; return; }
+  list.forEach(p=>{
+    const b=document.createElement('button'); b.className='person'; b.type='button';
+    const av=document.createElement('div'); av.className='avatar'; av.textContent=initials(p.name); av.style.background=COLORS[p.id%COLORS.length];
+    const nm=document.createElement('div'); nm.className='pname'; nm.textContent=p.name;
+    b.append(av,nm);
+    if(state.sent.has(p.id)){ const s=document.createElement('span'); s.className='sent'; s.textContent='Sent'; b.appendChild(s); }
+    b.addEventListener('click',()=>openSheet(p));
+    grid.appendChild(b);
+  });
+}
+$('search').addEventListener('input',renderPeople);
+
+/* ---------- write a message ---------- */
+const STARTERS=['Merry Christmas! 🎄','Thank you for all your help this year.','You make work better.','Wishing you rest and joy.','Happy new year ahead! ✨'];
+function openSheet(p){
+  state.target=p;
+  $('sheetTitle').textContent='A note for '+p.name.split(' ')[0];
+  $('msg').value=''; $('sendErr').textContent=''; $('count').textContent='0 / 500';
+  const chips=$('chips'); chips.innerHTML='';
+  STARTERS.forEach(t=>{
+    const c=document.createElement('button'); c.type='button'; c.className='chip'; c.textContent=t;
+    c.addEventListener('click',()=>{ const m=$('msg'); m.value=(m.value?m.value+' ':'')+t; m.dispatchEvent(new Event('input')); m.focus(); });
+    chips.appendChild(c);
+  });
+  $('scrim').classList.remove('hidden'); $('msg').focus();
+}
+function closeSheet(){ $('scrim').classList.add('hidden'); state.target=null; }
+$('cancel').addEventListener('click',closeSheet);
+$('scrim').addEventListener('click',e=>{ if(e.target===$('scrim')) closeSheet(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('scrim').classList.contains('hidden')) closeSheet(); });
+$('msg').addEventListener('input',()=>{ $('count').textContent=$('msg').value.length+' / 500'; });
+
+$('sendBtn').addEventListener('click',async()=>{
+  const body=$('msg').value.trim();
+  if(!body){ $('sendErr').textContent='Write a message first.'; return; }
+  $('sendBtn').disabled=true; $('sendErr').textContent='';
+  try{
+    await rpc('app_send',{p_code:state.code,p_to:state.target.id,p_body:body});
+    state.sent.add(state.target.id);
+    store('cc_sent_'+state.me.id,JSON.stringify([...state.sent]));
+    const first=state.target.name.split(' ')[0];
+    closeSheet(); renderPeople(); confetti(); toast('Delivered to '+first+'\u2019s cube 🎁');
+  }catch(e){ $('sendErr').textContent=e.message; }
+  finally{ $('sendBtn').disabled=false; }
+});
+
+/* ---------- tabs ---------- */
+function showTab(t){
+  const send=t==='send';
+  $('tabSend').setAttribute('aria-selected',send); $('tabCube').setAttribute('aria-selected',!send);
+  $('viewSend').classList.toggle('hidden',!send); $('viewCube').classList.toggle('hidden',send);
+  clearInterval(state.timer);
+  if(!send) loadCube();
+}
+$('tabSend').addEventListener('click',()=>showTab('send'));
+$('tabCube').addEventListener('click',()=>showTab('cube'));
+
+/* ---------- my cube ---------- */
+const giftHTML=cls=>`<button class="gift ${cls}" id="gift" type="button" aria-label="Your cube"><div class="body"></div><div class="lid"></div></button>`;
+function plural(n,w){ return n+' '+w+(n===1?'':'s'); }
+
+async function loadCube(){
+  const v=$('viewCube'); v.innerHTML='<p class="empty">Looking for your cube...</p>';
+  try{
+    const c=await rpc('app_cube',{p_code:state.code});
+    c.unlock_ms=new Date(c.unlock_at).getTime();
+    c.skew=0; // we trust the server's decision for unlocking; the clock is only for display
+    if(!c.unlocked) renderLocked(c); else renderReady(c);
+  }catch(e){ v.innerHTML=''; const p=document.createElement('p'); p.className='empty'; p.textContent=e.message; v.appendChild(p); }
+}
+
+function renderLocked(c){
+  const v=$('viewCube');
+  const when=new Date(c.unlock_at).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  v.innerHTML=`<div class="cube-wrap">${giftHTML('locked')}
+    <h2 class="cube-title">${plural(c.count,'message')} waiting</h2>
+    <p class="cube-sub">Your cube stays sealed until ${when}. Good things come to those who wait.</p>
+    <div class="countdown" id="cd"></div></div>`;
+  const tick=()=>{
+    let s=Math.max(0,Math.floor((c.unlock_ms-Date.now())/1000));
+    if(s===0){ clearInterval(state.timer); loadCube(); return; }
+    const d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), sec=s%60;
+    $('cd').innerHTML=[[d,'days'],[h,'hours'],[m,'mins'],[sec,'secs']].map(([n,l])=>`<div class="cd"><b>${String(n).padStart(2,'0')}</b><span>${l}</span></div>`).join('');
+  };
+  tick(); state.timer=setInterval(tick,1000);
+}
+
+function renderReady(c){
+  const v=$('viewCube');
+  if(c.count===0){
+    v.innerHTML=`<div class="cube-wrap">${giftHTML('')}<h2 class="cube-title">Your cube is empty</h2>
+      <p class="cube-sub">No messages yet. Messages can still arrive, so check back later.</p></div>`;
+    return;
+  }
+  v.innerHTML=`<div class="cube-wrap">${giftHTML('ready')}
+    <h2 class="cube-title">${plural(c.count,'message')} for you</h2>
+    <p class="cube-sub">Tap your cube to open it.</p></div><div class="notes" id="notes"></div>`;
+  $('gift').addEventListener('click',()=>{
+    const g=$('gift'); if(g.classList.contains('open')) return;
+    g.classList.remove('ready'); g.classList.add('open'); confetti();
+    $('viewCube').querySelector('.cube-sub').textContent='From people who think you are great.';
+    const box=$('notes');
+    c.messages.forEach((m,i)=>{
+      const n=document.createElement('div'); n.className='note';
+      n.style.setProperty('--d',(0.5+i*0.35)+'s');
+      n.style.setProperty('--r',((Math.random()*3-1.5)).toFixed(2)+'deg');
+      n.textContent=m;
+      const s=document.createElement('small'); s.textContent='From a secret friend 🤫';
+      n.appendChild(s); box.appendChild(n);
+    });
+  });
+}
+
+/* ---------- toast + confetti ---------- */
+function toast(t){ const el=document.createElement('div'); el.className='toast'; el.textContent=t; el.setAttribute('role','status'); document.body.appendChild(el); setTimeout(()=>el.remove(),2800); }
+function confetti(){
+  const set=['🎄','⭐','❄️','🎁','✨','🔔'];
+  for(let i=0;i<34;i++){
+    const b=document.createElement('span'); b.className='bit'; b.textContent=set[i%set.length];
+    b.style.setProperty('--x',(Math.random()*360-180)+'px');
+    b.style.setProperty('--y',(-120-Math.random()*300)+'px');
+    b.style.setProperty('--rot',(Math.random()*540-270)+'deg');
+    document.body.appendChild(b); setTimeout(()=>b.remove(),1400);
+  }
+}
+
+/* ---------- auto login if this device already has a code ---------- */
+(function boot(){
+  if(SUPABASE_URL.startsWith('YOUR_')){ $('loginErr').textContent='Add your Supabase URL and key at the top of this file.'; return; }
+  const saved=store('cc_code'); if(saved) login(saved,true);
+})();
+</script>
+</body>
+</html>
