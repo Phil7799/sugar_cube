@@ -72,6 +72,16 @@ header.top h2{font-size:1.9rem}
 .sent{position:absolute;top:10px;right:10px;font-size:.75rem;background:var(--brass);color:var(--ink);border-radius:99px;padding:2px 8px;font-weight:700}
 .empty{color:var(--mist);text-align:center;padding:30px 10px}
 
+/* how it works + self note */
+.how{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.how summary{cursor:pointer;font-weight:700;list-style:none}
+.how summary::-webkit-details-marker{display:none}
+.how summary::before{content:'\1F4A1  '}
+.how ol{margin:10px 0 2px;padding-left:20px;color:var(--paper);line-height:1.55;font-size:.95rem}
+.how li+li{margin-top:4px}
+.selfnote{background:var(--brass);color:var(--ink);border-radius:14px;padding:12px 14px;margin:6px 0 12px;line-height:1.5;font-size:.95rem}
+.selfnote b{font-weight:700}
+
 /* modal */
 .scrim{position:fixed;inset:0;background:rgba(5,15,11,.7);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0}
 .sheet{width:min(560px,100%);background:var(--paper);color:var(--ink);border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease-out}
@@ -129,7 +139,7 @@ header.top h2{font-size:1.9rem}
   <section id="login" class="login">
     <div class="mini-gift" aria-hidden="true">🎁</div>
     <h1>Christmas Cubes</h1>
-    <p>Leave a secret message for a colleague, and open your own cube on Christmas.</p>
+    <p>Leave a secret message for a colleague, and open your own cube on 27 December.</p>
     <form class="code-form" id="loginForm" autocomplete="off">
       <input id="codeInput" maxlength="6" placeholder="YOUR CODE" aria-label="Your personal code" autocapitalize="characters" spellcheck="false">
       <button class="btn" id="loginBtn" type="submit">Enter</button>
@@ -151,6 +161,16 @@ header.top h2{font-size:1.9rem}
 
     <div id="viewSend">
       <input class="search" id="search" type="search" placeholder="Search for a colleague" aria-label="Search for a colleague">
+      <details class="how" id="how">
+        <summary>How Christmas Cubes works</summary>
+        <ol>
+          <li>Tap a colleague's name and write them a kind message.</li>
+          <li>It is anonymous. Your name is never saved with it, and nobody can see who wrote it.</li>
+          <li>You will not see your own name in this list, because you cannot write to your own cube. Your colleagues write to you instead.</li>
+          <li>Open <b>My cube</b> from 27 December to read everything people left for you.</li>
+        </ol>
+      </details>
+      <div class="selfnote hidden" id="selfNote" role="status"><b>That's you!</b> 😄 You cannot write to your own cube. Your colleagues are writing to you, and you can open it in <b>My cube</b> from 27 December.</div>
       <p class="hint">Tap a name to write to them. Nobody will ever see who wrote what.</p>
       <div class="grid" id="grid"></div>
     </div>
@@ -240,6 +260,7 @@ $('logout').addEventListener('click',()=>{ store('cc_code',null); location.reloa
 function initials(n){ const p=n.trim().split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
 function renderPeople(){
   const q=$('search').value.trim().toLowerCase();
+  $('selfNote').classList.toggle('hidden', !(q.length>=2 && state.me.name.toLowerCase().includes(q)));
   const grid=$('grid'); grid.innerHTML='';
   const list=state.people.filter(p=>p.name.toLowerCase().includes(q));
   if(!list.length){ grid.innerHTML='<p class="empty" style="grid-column:1/-1">No one found with that name.</p>'; return; }
